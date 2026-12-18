@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -48,6 +49,12 @@ fun HomeScreen(
     val totalYouGet by viewModel.totalYouGet.collectAsState()
     val totalYouGive by viewModel.totalYouGive.collectAsState()
 
+    if (selectedTab > 0) {
+        BackHandler {
+            selectedTab = 0
+        }
+    }
+
     val filteredCustomers = remember(customerSummaries, searchQuery, filterOption) {
         customerSummaries.filter { item ->
             val matchesSearch = item.customer.name.contains(searchQuery, ignoreCase = true) ||
@@ -62,9 +69,9 @@ fun HomeScreen(
     }
 
     when (selectedTab) {
-        1 -> CashbookScreen(viewModel = viewModel)
-        2 -> ReportsScreen(viewModel = viewModel)
-        3 -> ManagementScreen(viewModel = viewModel)
+        1 -> CashbookScreen(viewModel = viewModel, onBack = { selectedTab = 0 })
+        2 -> ReportsScreen(viewModel = viewModel, onBack = { selectedTab = 0 })
+        3 -> ManagementScreen(viewModel = viewModel, onBack = { selectedTab = 0 })
         else -> {
             Scaffold(
                 topBar = {

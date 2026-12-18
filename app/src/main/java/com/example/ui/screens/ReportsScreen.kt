@@ -2,9 +2,12 @@ package com.example.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -14,7 +17,7 @@ import com.example.ui.theme.SuccessGreen
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ReportsScreen(viewModel: LedgerViewModel) {
+fun ReportsScreen(viewModel: LedgerViewModel, onBack: (() -> Unit)? = null) {
     val totalYouGet by viewModel.totalYouGet.collectAsState()
     val totalYouGive by viewModel.totalYouGive.collectAsState()
     val customers by viewModel.customerSummaries.collectAsState()
@@ -31,6 +34,13 @@ fun ReportsScreen(viewModel: LedgerViewModel) {
         topBar = {
             TopAppBar(
                 title = { Text("Business Reports - Kashi Das", fontWeight = FontWeight.Bold) },
+                navigationIcon = {
+                    if (onBack != null) {
+                        IconButton(onClick = onBack, modifier = Modifier.testTag("reports_back_button")) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        }
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
             )
         }

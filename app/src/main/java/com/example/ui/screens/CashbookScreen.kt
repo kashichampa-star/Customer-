@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
@@ -25,7 +26,7 @@ import java.util.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CashbookScreen(viewModel: LedgerViewModel) {
+fun CashbookScreen(viewModel: LedgerViewModel, onBack: (() -> Unit)? = null) {
     val entries by viewModel.cashbookEntries.collectAsState(initial = emptyList())
     var showAddDialog by remember { mutableStateOf(false) }
     var initialCashType by remember { mutableStateOf("CASH_IN") }
@@ -42,6 +43,13 @@ fun CashbookScreen(viewModel: LedgerViewModel) {
         topBar = {
             TopAppBar(
                 title = { Text("Cashbook - Kashi Das", fontWeight = FontWeight.Bold) },
+                navigationIcon = {
+                    if (onBack != null) {
+                        IconButton(onClick = onBack, modifier = Modifier.testTag("cashbook_back_button")) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        }
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
             )
         },
@@ -63,7 +71,6 @@ fun CashbookScreen(viewModel: LedgerViewModel) {
                 .padding(paddingVals)
                 .background(MaterialTheme.colorScheme.background)
         ) {
-            // Summary Card
             Card(
                 modifier = Modifier
                     .fillMaxWidth()

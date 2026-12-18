@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Business
 import androidx.compose.material.icons.filled.Delete
@@ -33,7 +34,7 @@ import com.example.ui.theme.SuccessGreen
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ManagementScreen(viewModel: LedgerViewModel) {
+fun ManagementScreen(viewModel: LedgerViewModel, onBack: (() -> Unit)? = null) {
     val staffList by viewModel.staffList.collectAsState(initial = emptyList())
     var showAddStaffDialog by remember { mutableStateOf(false) }
 
@@ -41,6 +42,13 @@ fun ManagementScreen(viewModel: LedgerViewModel) {
         topBar = {
             TopAppBar(
                 title = { Text("App & Business Management - Kashi Das", fontWeight = FontWeight.Bold) },
+                navigationIcon = {
+                    if (onBack != null) {
+                        IconButton(onClick = onBack, modifier = Modifier.testTag("management_back_button")) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        }
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
             )
         },
@@ -61,7 +69,6 @@ fun ManagementScreen(viewModel: LedgerViewModel) {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Business Profile Card (Kashi Das) with saved PhonePe QR code
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
@@ -108,7 +115,6 @@ fun ManagementScreen(viewModel: LedgerViewModel) {
                             }
                         }
 
-                        // Saved PhonePe QR Screenshot Card in Profile
                         Card(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -133,7 +139,6 @@ fun ManagementScreen(viewModel: LedgerViewModel) {
                 }
             }
 
-            // Staff Section Header
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -172,7 +177,6 @@ fun ManagementScreen(viewModel: LedgerViewModel) {
                 }
             }
 
-            // App settings info
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
