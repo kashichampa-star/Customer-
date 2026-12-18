@@ -45,4 +45,13 @@ interface LedgerDao {
 
     @Delete
     suspend fun deleteCashbookEntry(entry: CashbookEntity)
+
+    @Query("SELECT * FROM staff ORDER BY name ASC")
+    fun getAllStaff(): Flow<List<StaffEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertStaff(staff: StaffEntity): Long
+
+    @Delete
+    suspend fun deleteStaff(staff: StaffEntity)
 }

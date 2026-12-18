@@ -7,6 +7,7 @@ import com.example.data.CashbookEntity
 import com.example.data.CustomerEntity
 import com.example.data.LedgerDatabase
 import com.example.data.LedgerRepository
+import com.example.data.StaffEntity
 import com.example.data.TransactionEntity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -37,6 +38,9 @@ class LedgerViewModel(application: Application) : AndroidViewModel(application) 
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val cashbookEntries: StateFlow<List<CashbookEntity>> = repository.allCashbook
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val staffList: StateFlow<List<StaffEntity>> = repository.allStaff
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     // Combined state for customers with calculated balances
@@ -123,6 +127,18 @@ class LedgerViewModel(application: Application) : AndroidViewModel(application) 
     fun deleteCashbookEntry(entry: CashbookEntity) {
         viewModelScope.launch {
             repository.deleteCashbookEntry(entry)
+        }
+    }
+
+    fun addStaff(name: String, role: String, phoneNumber: String, salary: Double) {
+        viewModelScope.launch {
+            repository.insertStaff(StaffEntity(name = name, role = role, phoneNumber = phoneNumber, salary = salary))
+        }
+    }
+
+    fun deleteStaff(staff: StaffEntity) {
+        viewModelScope.launch {
+            repository.deleteStaff(staff)
         }
     }
 

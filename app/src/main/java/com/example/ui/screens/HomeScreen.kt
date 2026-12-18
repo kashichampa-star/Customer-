@@ -13,6 +13,7 @@ import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -37,7 +38,7 @@ fun HomeScreen(
     viewModel: LedgerViewModel,
     onCustomerClick: (CustomerEntity) -> Unit
 ) {
-    var selectedTab by remember { mutableIntStateOf(0) } // 0: Customers, 1: Cashbook, 2: Reports
+    var selectedTab by remember { mutableIntStateOf(0) } // 0: Customers, 1: Cashbook, 2: Reports, 3: Management
     var searchQuery by remember { mutableStateOf("") }
     var filterOption by remember { mutableStateOf("ALL") } // ALL, GET, GIVE
     var showAddCustomerDialog by remember { mutableStateOf(false) }
@@ -63,6 +64,7 @@ fun HomeScreen(
     when (selectedTab) {
         1 -> CashbookScreen(viewModel = viewModel)
         2 -> ReportsScreen(viewModel = viewModel)
+        3 -> ManagementScreen(viewModel = viewModel)
         else -> {
             Scaffold(
                 topBar = {
@@ -120,6 +122,13 @@ fun HomeScreen(
                             icon = { Icon(Icons.Default.Assessment, contentDescription = "Reports") },
                             label = { Text("Reports") },
                             modifier = Modifier.testTag("nav_reports_tab")
+                        )
+                        NavigationBarItem(
+                            selected = selectedTab == 3,
+                            onClick = { selectedTab = 3 },
+                            icon = { Icon(Icons.Default.Settings, contentDescription = "Management") },
+                            label = { Text("Manage") },
+                            modifier = Modifier.testTag("nav_management_tab")
                         )
                     }
                 },
@@ -249,7 +258,6 @@ fun HomeScreen(
             initialAmount = 0.0,
             onDismiss = { showQrDialog = false },
             onPaymentCollected = { amt ->
-                // General QR collection action
                 showQrDialog = false
             }
         )
