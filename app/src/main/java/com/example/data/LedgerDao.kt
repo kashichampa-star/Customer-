@@ -54,4 +54,13 @@ interface LedgerDao {
 
     @Delete
     suspend fun deleteStaff(staff: StaffEntity)
+
+    @Query("SELECT * FROM notes ORDER BY timestamp DESC")
+    fun getAllNotes(): Flow<List<NoteEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertNote(note: NoteEntity): Long
+
+    @Delete
+    suspend fun deleteNote(note: NoteEntity)
 }

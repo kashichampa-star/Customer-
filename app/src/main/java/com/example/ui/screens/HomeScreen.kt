@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.StickyNote2
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -39,7 +40,7 @@ fun HomeScreen(
     viewModel: LedgerViewModel,
     onCustomerClick: (CustomerEntity) -> Unit
 ) {
-    var selectedTab by remember { mutableIntStateOf(0) } // 0: Customers, 1: Cashbook, 2: Reports, 3: Management
+    var selectedTab by remember { mutableIntStateOf(0) } // 0: Customers, 1: Cashbook, 2: Reports, 3: Notes, 4: Management
     var searchQuery by remember { mutableStateOf("") }
     var filterOption by remember { mutableStateOf("ALL") } // ALL, GET, GIVE
     var showAddCustomerDialog by remember { mutableStateOf(false) }
@@ -71,7 +72,8 @@ fun HomeScreen(
     when (selectedTab) {
         1 -> CashbookScreen(viewModel = viewModel, onBack = { selectedTab = 0 })
         2 -> ReportsScreen(viewModel = viewModel, onBack = { selectedTab = 0 })
-        3 -> ManagementScreen(viewModel = viewModel, onBack = { selectedTab = 0 })
+        3 -> NotePadScreen(viewModel = viewModel, onBack = { selectedTab = 0 })
+        4 -> ManagementScreen(viewModel = viewModel, onBack = { selectedTab = 0 })
         else -> {
             Scaffold(
                 topBar = {
@@ -133,6 +135,13 @@ fun HomeScreen(
                         NavigationBarItem(
                             selected = selectedTab == 3,
                             onClick = { selectedTab = 3 },
+                            icon = { Icon(Icons.Default.StickyNote2, contentDescription = "Notes") },
+                            label = { Text("Notes") },
+                            modifier = Modifier.testTag("nav_notes_tab")
+                        )
+                        NavigationBarItem(
+                            selected = selectedTab == 4,
+                            onClick = { selectedTab = 4 },
                             icon = { Icon(Icons.Default.Settings, contentDescription = "Management") },
                             label = { Text("Manage") },
                             modifier = Modifier.testTag("nav_management_tab")

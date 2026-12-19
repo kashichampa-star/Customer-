@@ -7,6 +7,7 @@ import com.example.data.CashbookEntity
 import com.example.data.CustomerEntity
 import com.example.data.LedgerDatabase
 import com.example.data.LedgerRepository
+import com.example.data.NoteEntity
 import com.example.data.StaffEntity
 import com.example.data.TransactionEntity
 import kotlinx.coroutines.flow.Flow
@@ -41,6 +42,9 @@ class LedgerViewModel(application: Application) : AndroidViewModel(application) 
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val staffList: StateFlow<List<StaffEntity>> = repository.allStaff
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val notesList: StateFlow<List<NoteEntity>> = repository.allNotes
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     // Combined state for customers with calculated balances
@@ -139,6 +143,18 @@ class LedgerViewModel(application: Application) : AndroidViewModel(application) 
     fun deleteStaff(staff: StaffEntity) {
         viewModelScope.launch {
             repository.deleteStaff(staff)
+        }
+    }
+
+    fun addNote(dateStr: String, title: String, content: String) {
+        viewModelScope.launch {
+            repository.insertNote(NoteEntity(dateStr = dateStr, title = title, content = content))
+        }
+    }
+
+    fun deleteNote(note: NoteEntity) {
+        viewModelScope.launch {
+            repository.deleteNote(note)
         }
     }
 

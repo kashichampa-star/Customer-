@@ -8,6 +8,7 @@ class LedgerRepository(private val ledgerDao: LedgerDao) {
     val allTransactions: Flow<List<TransactionEntity>> = ledgerDao.getAllTransactions()
     val allCashbook: Flow<List<CashbookEntity>> = ledgerDao.getAllCashbookEntries()
     val allStaff: Flow<List<StaffEntity>> = ledgerDao.getAllStaff()
+    val allNotes: Flow<List<NoteEntity>> = ledgerDao.getAllNotes()
 
     fun getTransactionsForCustomer(customerId: Long): Flow<List<TransactionEntity>> {
         return ledgerDao.getTransactionsForCustomer(customerId)
@@ -43,5 +44,13 @@ class LedgerRepository(private val ledgerDao: LedgerDao) {
 
     suspend fun deleteStaff(staff: StaffEntity) {
         ledgerDao.deleteStaff(staff)
+    }
+
+    suspend fun insertNote(note: NoteEntity): Long {
+        return ledgerDao.insertNote(note)
+    }
+
+    suspend fun deleteNote(note: NoteEntity) {
+        ledgerDao.deleteNote(note)
     }
 }
