@@ -260,11 +260,24 @@ fun HomeScreen(
         }
     }
 
+    val context = androidx.compose.ui.platform.LocalContext.current
     if (showAddCustomerDialog) {
         AddCustomerDialog(
             onDismiss = { showAddCustomerDialog = false },
-            onAddCustomer = { name, phone, type ->
-                viewModel.addCustomer(name, phone, type)
+            onAddCustomer = { name, phone, type, photoUri ->
+                viewModel.addCustomer(name, phone, type, photoUri) { customerId ->
+                    if (phone.isNotBlank()) {
+                        try {
+                            val smsIntent = android.content.Intent(android.content.Intent.ACTION_SENDTO).apply {
+                                data = android.net.Uri.parse("smsto:$phone")
+                                putExtra("sms_body", "Welcome $name to Kashi Das! Your khata account has been successfully created. Thank you for doing business with us.")
+                            }
+                            context.startActivity(smsIntent)
+                        } catch (e: Exception) {
+                            e.printStackTrace()
+                        }
+                    }
+                }
             }
         )
     }
@@ -305,12 +318,21 @@ fun CustomerItemCard(summary: CustomerWithSummary, onClick: () -> Unit) {
             ) {
                 Box(
                     modifier = Modifier
-                        .size(44.dp)
+                        .size(48.dp)
                         .clip(CircleShape)
                         .background(MaterialTheme.colorScheme.primaryContainer),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(text = initials.ifEmpty { "KD" }, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    if (!cust.photoUri.isNullOrBlank()) {
+                        coil.compose.AsyncImage(
+                            model = cust.photoUri,
+                            contentDescription = cust.name,
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = androidx.compose.ui.layout.ContentScale.Crop
+                        )
+                    } else {
+                        Text(text = initials.ifEmpty { "KD" }, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    }
                 }
                 Spacer(modifier = Modifier.width(12.dp))
                 Column {

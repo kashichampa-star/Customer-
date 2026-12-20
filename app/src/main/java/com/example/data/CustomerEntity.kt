@@ -10,5 +10,6 @@ data class CustomerEntity(
     val name: String,
     val phoneNumber: String,
     val type: String = "CUSTOMER", // CUSTOMER or SUPPLIER
+    val photoUri: String? = null,
     val createdAt: Long = System.currentTimeMillis()
 )

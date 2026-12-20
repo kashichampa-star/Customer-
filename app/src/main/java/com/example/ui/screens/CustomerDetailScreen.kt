@@ -4,16 +4,20 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.QrCodeScanner
+import androidx.compose.material.icons.filled.Sms
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -35,6 +39,7 @@ fun CustomerDetailScreen(
     viewModel: LedgerViewModel,
     onBack: () -> Unit
 ) {
+    val context = LocalContext.current
     val transactions by viewModel.getTransactionsForCustomer(customer.id).collectAsState(initial = emptyList())
     var showAddTxDialog by remember { mutableStateOf(false) }
     var showQrDialog by remember { mutableStateOf(false) }
@@ -49,14 +54,52 @@ fun CustomerDetailScreen(
         bal
     }
 
+    val sendSmsReminder = {
+        if (customer.phoneNumber.isNotBlank()) {
+            val balanceText = when {
+                netBalance > 0 -> "You'll Get ₹$netBalance"
+                netBalance < 0 -> "You'll Give ₹${kotlin.math.abs(netBalance)}"
+                else -> "Settled Up (₹0)"
+            }
+            try {
+                val smsIntent = android.content.Intent(android.content.Intent.ACTION_SENDTO).apply {
+                    data = android.net.Uri.parse("smsto:${customer.phoneNumber}")
+                    putExtra("sms_body", "Dear ${customer.name}, your balance with Kashi Das is $balanceText. Please settle your account. Thank you.")
+                }
+                context.startActivity(smsIntent)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
                 title = {
-                    Column {
-                        Text(customer.name, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                        if (customer.phoneNumber.isNotBlank()) {
-                            Text(customer.phoneNumber, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        if (!customer.photoUri.isNullOrBlank()) {
+                            Box(
+                                modifier = Modifier
+                                    .size(36.dp)
+                                    .clip(CircleShape)
+                            ) {
+                                coil.compose.AsyncImage(
+                                    model = customer.photoUri,
+                                    contentDescription = customer.name,
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentScale = androidx.compose.ui.layout.ContentScale.Crop
+                                )
+                            }
+                        }
+                        Column {
+                            Text(customer.name, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                            if (customer.phoneNumber.isNotBlank()) {
+                                Text(customer.phoneNumber, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
                         }
                     }
                 },
@@ -66,7 +109,14 @@ fun CustomerDetailScreen(
                     }
                 },
                 actions = {
-                    // QR Code Scanner / UPI Pay Button
+                    if (customer.phoneNumber.isNotBlank()) {
+                        IconButton(
+                            onClick = sendSmsReminder,
+                            modifier = Modifier.testTag("send_sms_button")
+                        ) {
+                            Icon(Icons.Default.Sms, contentDescription = "Send Balance SMS", tint = MaterialTheme.colorScheme.primary)
+                        }
+                    }
                     IconButton(
                         onClick = { showQrDialog = true },
                         modifier = Modifier.testTag("qr_scanner_button")
@@ -155,11 +205,17 @@ fun CustomerDetailScreen(
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
-                        Text(
-                            text = "Tap QR to Accept UPI Payment",
-                            fontSize = 11.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        if (customer.phoneNumber.isNotBlank()) {
+                            TextButton(
+                                onClick = sendSmsReminder,
+                                contentPadding = PaddingValues(0.dp),
+                                modifier = Modifier.height(24.dp).testTag("sms_reminder_text_button")
+                            ) {
+                                Icon(Icons.Default.Sms, contentDescription = null, modifier = Modifier.size(12.dp))
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text("Send Balance SMS", fontSize = 11.sp)
+                            }
+                        }
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(

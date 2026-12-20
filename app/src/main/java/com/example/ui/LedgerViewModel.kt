@@ -83,9 +83,9 @@ class LedgerViewModel(application: Application) : AndroidViewModel(application) 
         summaries.firstOrNull()?.filter { it.netBalance < 0 }?.sumOf { kotlin.math.abs(it.netBalance) } ?: 0.0
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0.0)
 
-    fun addCustomer(name: String, phoneNumber: String, type: String = "CUSTOMER", onComplete: (Long) -> Unit = {}) {
+    fun addCustomer(name: String, phoneNumber: String, type: String = "CUSTOMER", photoUri: String? = null, onComplete: (Long) -> Unit = {}) {
         viewModelScope.launch {
-            val id = repository.insertCustomer(CustomerEntity(name = name, phoneNumber = phoneNumber, type = type))
+            val id = repository.insertCustomer(CustomerEntity(name = name, phoneNumber = phoneNumber, type = type, photoUri = photoUri))
             onComplete(id)
         }
     }
