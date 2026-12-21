@@ -2,6 +2,7 @@ package com.example.ui.screens
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -14,9 +15,9 @@ import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.Business
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.QrCode
-import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -33,8 +34,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.BusinessPreferences
+import com.example.data.CustomModuleEntity
 import com.example.data.StaffEntity
 import com.example.ui.LedgerViewModel
+import com.example.ui.dialogs.AddCustomModuleDialog
 import com.example.ui.dialogs.AddStaffDialog
 import com.example.ui.dialogs.EditBusinessDialog
 import com.example.ui.theme.ErrorRed
@@ -48,6 +51,7 @@ fun ManagementScreen(viewModel: LedgerViewModel, onBack: (() -> Unit)? = null) {
     var refreshKey by remember { mutableStateOf(0) }
 
     val staffList by viewModel.staffList.collectAsState(initial = emptyList())
+    val customModules by viewModel.customModulesList.collectAsState(initial = emptyList())
     val customerSummaries by viewModel.customerSummaries.collectAsState()
     val totalYouGet by viewModel.totalYouGet.collectAsState()
     val totalYouGive by viewModel.totalYouGive.collectAsState()
@@ -58,7 +62,8 @@ fun ManagementScreen(viewModel: LedgerViewModel, onBack: (() -> Unit)? = null) {
 
     var showAddStaffDialog by remember { mutableStateOf(false) }
     var showEditBusinessDialog by remember { mutableStateOf(false) }
-    var showResetConfirmDialog by remember { mutableStateOf(false) }
+    var showAddModuleDialog by remember { mutableStateOf(false) }
+    var selectedModuleForEdit by remember { mutableStateOf<CustomModuleEntity?>(null) }
 
     Scaffold(
         topBar = {
@@ -84,10 +89,10 @@ fun ManagementScreen(viewModel: LedgerViewModel, onBack: (() -> Unit)? = null) {
         },
         floatingActionButton = {
             FloatingActionButton(
-                onClick = { showAddStaffDialog = true },
-                modifier = Modifier.testTag("add_staff_fab")
+                onClick = { showAddModuleDialog = true },
+                modifier = Modifier.testTag("add_custom_module_fab")
             ) {
-                Icon(Icons.Default.Add, contentDescription = "Add Staff")
+                Icon(Icons.Default.Add, contentDescription = "Add Custom Feature")
             }
         }
     ) { paddingVals ->
@@ -179,7 +184,59 @@ fun ManagementScreen(viewModel: LedgerViewModel, onBack: (() -> Unit)? = null) {
                 }
             }
 
-            // 2. Financial Overview Control Card
+            // 2. Custom Extensible App Modules & Features Builder Section
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Default.Extension, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        Text("Custom App Modules & Features (${customModules.size})", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    }
+                    TextButton(onClick = {
+                        selectedModuleForEdit = null
+                        showAddModuleDialog = true
+                    }) {
+                        Text("+ Add New")
+                    }
+                }
+            }
+
+            if (customModules.isEmpty()) {
+                item {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(24.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                "No custom modules added yet. Tap '+ Add New' to create custom categories, items, or reminders.",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            } else {
+                items(customModules) { module ->
+                    CustomModuleCard(
+                        module = module,
+                        onEdit = {
+                            selectedModuleForEdit = module
+                            showAddModuleDialog = true
+                        },
+                        onDelete = { viewModel.deleteCustomModule(module) }
+                    )
+                }
+            }
+
+            // 3. Financial Overview Control Card
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
@@ -217,7 +274,7 @@ fun ManagementScreen(viewModel: LedgerViewModel, onBack: (() -> Unit)? = null) {
                 }
             }
 
-            // 3. Staff & Payroll Management Section
+            // 4. Staff & Payroll Management Section
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -227,6 +284,9 @@ fun ManagementScreen(viewModel: LedgerViewModel, onBack: (() -> Unit)? = null) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Icon(Icons.Default.People, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                         Text("Staff & Payroll (${staffList.size})", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    }
+                    TextButton(onClick = { showAddStaffDialog = true }) {
+                        Text("+ Add Staff")
                     }
                 }
             }
@@ -244,7 +304,7 @@ fun ManagementScreen(viewModel: LedgerViewModel, onBack: (() -> Unit)? = null) {
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                "No staff added yet. Tap '+' to add employees.",
+                                "No staff added yet.",
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -253,35 +313,6 @@ fun ManagementScreen(viewModel: LedgerViewModel, onBack: (() -> Unit)? = null) {
             } else {
                 items(staffList) { staff ->
                     StaffCard(staff = staff, onDelete = { viewModel.deleteStaff(staff) })
-                }
-            }
-
-            // 4. App System Controls & Storage
-            item {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Icon(Icons.Default.Storage, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                            Text("System Storage & Security", fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                        }
-                        Divider()
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("Database Status:", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text("Active & Secure (SQLite Room)", fontWeight = FontWeight.Bold, color = SuccessGreen)
-                        }
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("App Version:", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text("1.0 (Production Ready)", fontWeight = FontWeight.Bold)
-                        }
-                    }
                 }
             }
         }
@@ -304,6 +335,69 @@ fun ManagementScreen(viewModel: LedgerViewModel, onBack: (() -> Unit)? = null) {
                 refreshKey++
             }
         )
+    }
+
+    if (showAddModuleDialog) {
+        AddCustomModuleDialog(
+            moduleToEdit = selectedModuleForEdit,
+            onDismiss = {
+                showAddModuleDialog = false
+                selectedModuleForEdit = null
+            },
+            onSaveModule = { name, category, desc, value ->
+                viewModel.addCustomModule(name, category, desc, value, selectedModuleForEdit?.id ?: 0L)
+                selectedModuleForEdit = null
+            }
+        )
+    }
+}
+
+@Composable
+fun CustomModuleCard(module: CustomModuleEntity, onEdit: () -> Unit, onDelete: () -> Unit) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onEdit),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Surface(
+                    color = MaterialTheme.colorScheme.tertiaryContainer,
+                    shape = MaterialTheme.shapes.small
+                ) {
+                    Text(
+                        text = module.category,
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onTertiaryContainer
+                    )
+                }
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(text = module.moduleName, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Text(text = module.description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (module.value.isNotBlank()) {
+                    Text(text = "Value: ${module.value}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                }
+            }
+
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onEdit, modifier = Modifier.size(28.dp).testTag("edit_module_button")) {
+                    Icon(Icons.Default.Edit, contentDescription = "Edit Module", tint = MaterialTheme.colorScheme.primary)
+                }
+                Spacer(modifier = Modifier.width(4.dp))
+                IconButton(onClick = onDelete, modifier = Modifier.size(28.dp).testTag("delete_module_button")) {
+                    Icon(Icons.Default.Delete, contentDescription = "Delete Module", tint = MaterialTheme.colorScheme.error)
+                }
+            }
+        }
     }
 }
 

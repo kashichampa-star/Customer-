@@ -63,4 +63,13 @@ interface LedgerDao {
 
     @Delete
     suspend fun deleteNote(note: NoteEntity)
+
+    @Query("SELECT * FROM custom_modules ORDER BY timestamp DESC")
+    fun getAllCustomModules(): Flow<List<CustomModuleEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertCustomModule(module: CustomModuleEntity): Long
+
+    @Delete
+    suspend fun deleteCustomModule(module: CustomModuleEntity)
 }

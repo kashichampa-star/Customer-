@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.CashbookEntity
 import com.example.data.CustomerEntity
+import com.example.data.CustomModuleEntity
 import com.example.data.LedgerDatabase
 import com.example.data.LedgerRepository
 import com.example.data.NoteEntity
@@ -45,6 +46,9 @@ class LedgerViewModel(application: Application) : AndroidViewModel(application) 
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val notesList: StateFlow<List<NoteEntity>> = repository.allNotes
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val customModulesList: StateFlow<List<CustomModuleEntity>> = repository.allCustomModules
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     // Combined state for customers with calculated balances
@@ -155,6 +159,26 @@ class LedgerViewModel(application: Application) : AndroidViewModel(application) 
     fun deleteNote(note: NoteEntity) {
         viewModelScope.launch {
             repository.deleteNote(note)
+        }
+    }
+
+    fun addCustomModule(moduleName: String, category: String, description: String, value: String = "", id: Long = 0L) {
+        viewModelScope.launch {
+            repository.insertCustomModule(
+                CustomModuleEntity(
+                    id = id,
+                    moduleName = moduleName,
+                    category = category,
+                    description = description,
+                    value = value
+                )
+            )
+        }
+    }
+
+    fun deleteCustomModule(module: CustomModuleEntity) {
+        viewModelScope.launch {
+            repository.deleteCustomModule(module)
         }
     }
 
