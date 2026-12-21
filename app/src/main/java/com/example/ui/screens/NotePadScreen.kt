@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -8,6 +9,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.StickyNote2
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -26,6 +28,7 @@ import com.example.ui.dialogs.AddNoteDialog
 fun NotePadScreen(viewModel: LedgerViewModel, onBack: (() -> Unit)? = null) {
     val notes by viewModel.notesList.collectAsState(initial = emptyList())
     var showAddNoteDialog by remember { mutableStateOf(false) }
+    var selectedNoteForEdit by remember { mutableStateOf<NoteEntity?>(null) }
 
     Scaffold(
         topBar = {
@@ -43,7 +46,10 @@ fun NotePadScreen(viewModel: LedgerViewModel, onBack: (() -> Unit)? = null) {
         },
         floatingActionButton = {
             FloatingActionButton(
-                onClick = { showAddNoteDialog = true },
+                onClick = {
+                    selectedNoteForEdit = null
+                    showAddNoteDialog = true
+                },
                 modifier = Modifier.testTag("add_note_fab")
             ) {
                 Icon(Icons.Default.Add, contentDescription = "Add Note")
@@ -79,7 +85,14 @@ fun NotePadScreen(viewModel: LedgerViewModel, onBack: (() -> Unit)? = null) {
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     items(notes) { note ->
-                        NoteCard(note = note, onDelete = { viewModel.deleteNote(note) })
+                        NoteCard(
+                            note = note,
+                            onEdit = {
+                                selectedNoteForEdit = note
+                                showAddNoteDialog = true
+                            },
+                            onDelete = { viewModel.deleteNote(note) }
+                        )
                     }
                 }
             }
@@ -88,18 +101,25 @@ fun NotePadScreen(viewModel: LedgerViewModel, onBack: (() -> Unit)? = null) {
 
     if (showAddNoteDialog) {
         AddNoteDialog(
-            onDismiss = { showAddNoteDialog = false },
+            noteToEdit = selectedNoteForEdit,
+            onDismiss = {
+                showAddNoteDialog = false
+                selectedNoteForEdit = null
+            },
             onSaveNote = { dateStr, title, content ->
-                viewModel.addNote(dateStr, title, content)
+                viewModel.addNote(dateStr, title, content, selectedNoteForEdit?.id ?: 0L)
+                selectedNoteForEdit = null
             }
         )
     }
 }
 
 @Composable
-fun NoteCard(note: NoteEntity, onDelete: () -> Unit) {
+fun NoteCard(note: NoteEntity, onEdit: () -> Unit, onDelete: () -> Unit) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onEdit),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Column(
@@ -126,8 +146,14 @@ fun NoteCard(note: NoteEntity, onDelete: () -> Unit) {
                     )
                 }
 
-                IconButton(onClick = onDelete, modifier = Modifier.size(28.dp).testTag("delete_note_button")) {
-                    Icon(Icons.Default.Delete, contentDescription = "Delete Note", tint = MaterialTheme.colorScheme.error)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = onEdit, modifier = Modifier.size(28.dp).testTag("edit_note_button")) {
+                        Icon(Icons.Default.Edit, contentDescription = "Edit Note", tint = MaterialTheme.colorScheme.primary)
+                    }
+                    Spacer(modifier = Modifier.width(4.dp))
+                    IconButton(onClick = onDelete, modifier = Modifier.size(28.dp).testTag("delete_note_button")) {
+                        Icon(Icons.Default.Delete, contentDescription = "Delete Note", tint = MaterialTheme.colorScheme.error)
+                    }
                 }
             }
 

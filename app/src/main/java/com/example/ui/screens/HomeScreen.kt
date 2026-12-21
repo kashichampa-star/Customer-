@@ -26,10 +26,12 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.data.BusinessPreferences
 import com.example.data.CustomerEntity
 import com.example.ui.CustomerWithSummary
 import com.example.ui.LedgerViewModel
 import com.example.ui.dialogs.AddCustomerDialog
+import com.example.ui.dialogs.EditBusinessDialog
 import com.example.ui.dialogs.QrPaymentDialog
 import com.example.ui.theme.ErrorRed
 import com.example.ui.theme.SuccessGreen
@@ -45,6 +47,11 @@ fun HomeScreen(
     var filterOption by remember { mutableStateOf("ALL") } // ALL, GET, GIVE
     var showAddCustomerDialog by remember { mutableStateOf(false) }
     var showQrDialog by remember { mutableStateOf(false) }
+    var showEditBusinessDialog by remember { mutableStateOf(false) }
+    var refreshKey by remember { mutableStateOf(0) }
+
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val businessPrefs = remember { BusinessPreferences(context) }
 
     val customerSummaries by viewModel.customerSummaries.collectAsState()
     val totalYouGet by viewModel.totalYouGet.collectAsState()
@@ -79,10 +86,16 @@ fun HomeScreen(
                 topBar = {
                     TopAppBar(
                         title = {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier
+                                    .clickable { showEditBusinessDialog = true }
+                                    .testTag("header_business_click")
+                                    .padding(vertical = 4.dp)
+                            ) {
                                 Box(
                                     modifier = Modifier
-                                        .size(36.dp)
+                                        .size(38.dp)
                                         .clip(CircleShape)
                                         .background(MaterialTheme.colorScheme.primary),
                                     contentAlignment = Alignment.Center
@@ -91,8 +104,8 @@ fun HomeScreen(
                                 }
                                 Spacer(modifier = Modifier.width(12.dp))
                                 Column {
-                                    Text("Kashi Das", fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                                    Text("My Business", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(businessPrefs.businessName, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                                    Text("${businessPrefs.businessSubtitle} (Tap to Edit)", fontSize = 11.sp, color = MaterialTheme.colorScheme.primary)
                                 }
                             }
                         },
@@ -143,7 +156,7 @@ fun HomeScreen(
                             selected = selectedTab == 4,
                             onClick = { selectedTab = 4 },
                             icon = { Icon(Icons.Default.Settings, contentDescription = "Management") },
-                            label = { Text("Manage") },
+                            label = { Text("Business") },
                             modifier = Modifier.testTag("nav_management_tab")
                         )
                     }
@@ -260,24 +273,11 @@ fun HomeScreen(
         }
     }
 
-    val context = androidx.compose.ui.platform.LocalContext.current
     if (showAddCustomerDialog) {
         AddCustomerDialog(
             onDismiss = { showAddCustomerDialog = false },
             onAddCustomer = { name, phone, type, photoUri ->
-                viewModel.addCustomer(name, phone, type, photoUri) { customerId ->
-                    if (phone.isNotBlank()) {
-                        try {
-                            val smsIntent = android.content.Intent(android.content.Intent.ACTION_SENDTO).apply {
-                                data = android.net.Uri.parse("smsto:$phone")
-                                putExtra("sms_body", "Welcome $name to Kashi Das! Your khata account has been successfully created. Thank you for doing business with us.")
-                            }
-                            context.startActivity(smsIntent)
-                        } catch (e: Exception) {
-                            e.printStackTrace()
-                        }
-                    }
-                }
+                viewModel.addCustomer(name, phone, type, photoUri)
             }
         )
     }
@@ -288,6 +288,16 @@ fun HomeScreen(
             onDismiss = { showQrDialog = false },
             onPaymentCollected = { amt ->
                 showQrDialog = false
+            }
+        )
+    }
+
+    if (showEditBusinessDialog) {
+        EditBusinessDialog(
+            preferences = businessPrefs,
+            onDismiss = { showEditBusinessDialog = false },
+            onSave = {
+                refreshKey++
             }
         )
     }

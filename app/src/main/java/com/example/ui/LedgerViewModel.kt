@@ -146,9 +146,9 @@ class LedgerViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    fun addNote(dateStr: String, title: String, content: String) {
+    fun addNote(dateStr: String, title: String, content: String, id: Long = 0L) {
         viewModelScope.launch {
-            repository.insertNote(NoteEntity(dateStr = dateStr, title = title, content = content))
+            repository.insertNote(NoteEntity(id = id, dateStr = dateStr, title = title, content = content))
         }
     }
 

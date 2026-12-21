@@ -6,12 +6,14 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.example.data.NoteEntity
 import java.text.SimpleDateFormat
 import java.util.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddNoteDialog(
+    noteToEdit: NoteEntity? = null,
     onDismiss: () -> Unit,
     onSaveNote: (dateStr: String, title: String, content: String) -> Unit
 ) {
@@ -20,13 +22,13 @@ fun AddNoteDialog(
         sdf.format(Date())
     }
 
-    var dateStr by remember { mutableStateOf(currentDateStr) }
-    var title by remember { mutableStateOf("") }
-    var content by remember { mutableStateOf("") }
+    var dateStr by remember { mutableStateOf(noteToEdit?.dateStr ?: currentDateStr) }
+    var title by remember { mutableStateOf(noteToEdit?.title ?: "") }
+    var content by remember { mutableStateOf(noteToEdit?.content ?: "") }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Add Daily Note") },
+        title = { Text(if (noteToEdit != null) "Edit Daily Note" else "Add Daily Note") },
         text = {
             Column(
                 modifier = Modifier
@@ -72,7 +74,7 @@ fun AddNoteDialog(
                 enabled = title.isNotBlank() && content.isNotBlank(),
                 modifier = Modifier.testTag("save_note_button")
             ) {
-                Text("Save Note")
+                Text(if (noteToEdit != null) "Update" else "Save Note")
             }
         },
         dismissButton = {
