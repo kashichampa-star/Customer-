@@ -9,12 +9,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.Book
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
@@ -51,7 +48,6 @@ fun HomeScreen(
     var showAddCustomerDialog by remember { mutableStateOf(false) }
     var showQrDialog by remember { mutableStateOf(false) }
     var showEditBusinessDialog by remember { mutableStateOf(false) }
-    var showHeaderMenu by remember { mutableStateOf(false) }
     var refreshKey by remember { mutableStateOf(0) }
 
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -90,16 +86,10 @@ fun HomeScreen(
                 topBar = {
                     TopAppBar(
                         title = {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier
-                                    .clickable { showHeaderMenu = true }
-                                    .testTag("header_menu_click")
-                                    .padding(vertical = 4.dp)
-                            ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
                                 Box(
                                     modifier = Modifier
-                                        .size(38.dp)
+                                        .size(36.dp)
                                         .clip(CircleShape)
                                         .background(MaterialTheme.colorScheme.primary),
                                     contentAlignment = Alignment.Center
@@ -108,71 +98,12 @@ fun HomeScreen(
                                 }
                                 Spacer(modifier = Modifier.width(12.dp))
                                 Column {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text(businessPrefs.businessName, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                                        Spacer(modifier = Modifier.width(2.dp))
-                                        Icon(Icons.Default.ArrowDropDown, contentDescription = "Menu", tint = MaterialTheme.colorScheme.primary)
-                                    }
-                                    Text("Tap for App Control Menu", fontSize = 11.sp, color = MaterialTheme.colorScheme.primary)
+                                    Text(businessPrefs.businessName, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                                    Text(businessPrefs.businessSubtitle, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                         },
                         actions = {
-                            Box {
-                                IconButton(
-                                    onClick = { showHeaderMenu = true },
-                                    modifier = Modifier.testTag("header_overflow_menu")
-                                ) {
-                                    Icon(Icons.Default.MoreVert, contentDescription = "Menu", tint = MaterialTheme.colorScheme.primary)
-                                }
-
-                                DropdownMenu(
-                                    expanded = showHeaderMenu,
-                                    onDismissRequest = { showHeaderMenu = false }
-                                ) {
-                                    DropdownMenuItem(
-                                        text = { Text("Edit Business Profile") },
-                                        onClick = {
-                                            showHeaderMenu = false
-                                            showEditBusinessDialog = true
-                                        },
-                                        leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) }
-                                    )
-                                    DropdownMenuItem(
-                                        text = { Text("Open Notepad / Notes") },
-                                        onClick = {
-                                            showHeaderMenu = false
-                                            selectedTab = 3
-                                        },
-                                        leadingIcon = { Icon(Icons.Default.StickyNote2, contentDescription = null) }
-                                    )
-                                    DropdownMenuItem(
-                                        text = { Text("Business & Staff Management") },
-                                        onClick = {
-                                            showHeaderMenu = false
-                                            selectedTab = 4
-                                        },
-                                        leadingIcon = { Icon(Icons.Default.Settings, contentDescription = null) }
-                                    )
-                                    DropdownMenuItem(
-                                        text = { Text("Financial Reports") },
-                                        onClick = {
-                                            showHeaderMenu = false
-                                            selectedTab = 2
-                                        },
-                                        leadingIcon = { Icon(Icons.Default.Assessment, contentDescription = null) }
-                                    )
-                                    DropdownMenuItem(
-                                        text = { Text("Cashbook Ledger") },
-                                        onClick = {
-                                            showHeaderMenu = false
-                                            selectedTab = 1
-                                        },
-                                        leadingIcon = { Icon(Icons.Default.Book, contentDescription = null) }
-                                    )
-                                }
-                            }
-
                             IconButton(
                                 onClick = { showQrDialog = true },
                                 modifier = Modifier.testTag("home_qr_button")
